@@ -49,3 +49,5 @@
       file: db/changelog/changes/024_textbook_fields.sql
   - include:
       file: db/changelog/changes/025_textbook_file.sql
+  - include:
+      file: db/changelog/changes/026_telegram_and_sessions.sql

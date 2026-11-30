@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{account.title}">My account</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/leaf.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="container login-box">
+    <h1 th:text="#{account.title}">My account</h1>
+    <p th:text="${accountName}"></p>
+    <h2 th:text="#{account.telegram}">Telegram</h2>
+    <p class="approved" th:if="${param.telegramLinked}" th:text="#{account.telegram.ok}"></p>
+    <p class="login-error" th:if="${param.telegramError}" th:text="#{account.telegram.error}"></p>
+    <p class="login-error" th:if="${param.telegramTaken}" th:text="#{account.telegram.taken}"></p>
+    <p class="login-error" th:if="${param.cannotUnlink}" th:text="#{account.telegram.cannot}"></p>
+    <p th:if="${telegramLinked}" th:text="#{account.telegram.linked}"></p>
+    <form th:if="${telegramLinked}" method="post" th:action="@{/account/telegram/unlink}">
+        <button type="submit" class="btn-fill" th:text="#{account.telegram.unlink}">Unlink</button>
+    </form>
+    <th:block th:if="${!telegramLinked}">
+        <p th:text="#{account.telegram.none}"></p>
+        <div th:if="${telegramEnabled}" class="telegram-login">
+            <script async src="https://telegram.org/js/telegram-widget.js?22"
+                    th:attr="data-telegram-login=${botUsername}, data-auth-url=${telegramUrl}"
+                    data-size="large" data-request-access="write"></script>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

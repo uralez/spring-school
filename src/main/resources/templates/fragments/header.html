@@ -19,8 +19,8 @@
         </nav>
         <div class="auth">
             <a th:if="${currentUser == null}" th:href="@{/login}" th:text="#{header.signin}">Sign in</a>
-            <th:block th:if="${currentUser != null}">
-                <span th:text="${currentUser}"></span>
+        <th:block th:if="${currentUser != null}">
+                <a th:href="@{/account}" th:text="${currentUser}"></a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" th:text="#{header.signout}">Sign out</button>
                 </form>

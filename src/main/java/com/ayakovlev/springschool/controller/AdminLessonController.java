@@ -68,7 +68,7 @@ public class AdminLessonController {
                            @RequestParam String kind,
                            @RequestParam int score,
                            @RequestParam(required = false) String comment) {
-        if (score < 0 || score > 100) {
+        if (score < 0 || score > 200) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         gradeService.addGrade(id, studentId, kind, score, comment);
@@ -81,7 +81,7 @@ public class AdminLessonController {
                               @RequestParam(required = false) String kind,
                               @RequestParam int score,
                               @RequestParam(required = false) String comment) {
-        if (score < 0 || score > 100) {
+        if (score < 0 || score > 200) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         Long lessonId = gradeService.updateGrade(gradeId, studentId, kind, score, comment);

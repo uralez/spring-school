@@ -18,8 +18,12 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/manage/**").authenticated()
+                        .requestMatchers("/account/**").authenticated()
                         .anyRequest().permitAll())
+                  .formLogin(form -> form.loginPage("/login").permitAll())
+                /*
                 .formLogin(Customizer.withDefaults())
+                */
                 .logout(Customizer.withDefaults());
         return http.build();
     }

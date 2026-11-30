@@ -16,6 +16,7 @@ public class AppUser extends BaseEntity {
     private String username;
     private String passwordHash;
     private String fullName;
+    private Long telegramId;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "app_user_role", joinColumns = @JoinColumn(name = "user_id"))

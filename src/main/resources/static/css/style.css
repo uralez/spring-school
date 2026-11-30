@@ -240,3 +240,7 @@ section h2 { margin-top: 28px; }
 .textbook-card { display: flex; gap: 16px; align-items: flex-start; }
 .textbook-preview { width: 140px; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 
+.login-box { max-width: 420px; }
+.login-error { color: #b3261e; font-weight: 700; }
+.telegram-login { margin-top: 24px; text-align: center; }
+

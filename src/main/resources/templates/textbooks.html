@@ -53,7 +53,8 @@
                 <dt th:text="#{textbooks.used}">Used this year</dt>
                 <dd>
                     <div th:each="u : ${e.usage()}">
-                        <span th:text="${u.label()}"></span>
+                        <a th:href="@{/subject/{id}(id=${u.subjectId()})}" th:text="${u.label()}"></a>
+
                         <a th:if="${!u.coverageSet()}" class="missing-link"
                            th:href="@{/subject/{id}(id=${u.subjectId()})}" th:text="'· ' + #{textbooks.coverage.missing}"></a>
                         <span th:if="${u.approvedBy() != null}" class="approved"

@@ -18,7 +18,7 @@
 
     function totalLessons(t) {
         var m = (t || '').match(/\((\d+)\s+of\s+(\d+)\)/);
-        return m ? m[2] : '';
+        return m ? m[2] : '1';
     }
 
     function ready() {
@@ -65,7 +65,8 @@
             '8. CLASSWORK JOINT: 2-3 tasks to solve together in class, with short worked solutions.',
             '9. CLASSWORK END: 3 short tasks for the last 5 minutes.',
             '10. HOMEWORK: only 2 tasks, about 15-20 minutes in total. No answers.',
-            '11. Do not write anything outside the code blocks.'
+            '11. Do not write anything outside the code blocks.',
+            '12. If the textbook pages are loaded, add the following as the first homework item: read such-and-such paragraph and such-and-such pages of the textbook.'
         ].join('\n');
     }
 

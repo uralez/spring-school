@@ -53,9 +53,11 @@
             <label for="tb-site" th:text="#{textbook.site}">Publisher website</label>
             <input id="tb-site" name="publisherUrl" th:value="${subject.textbook?.publisherUrl}"
                    th:classappend="${#strings.isEmpty(subject.textbook?.publisherUrl)} ? 'missing'">
+<!--
             <label for="tb-file" th:text="#{textbook.file}">File link</label>
             <input id="tb-file" name="fileUrl" th:value="${subject.textbook?.fileUrl}"
                    th:classappend="${#strings.isEmpty(subject.textbook?.fileUrl)} ? 'missing'">
+-->
             <label for="tb-years" th:text="#{textbook.years}">Designed for (years)</label>
             <select id="tb-years" name="yearsDesigned" class="fancy-select">
                 <option value=""></option>
