@@ -26,7 +26,13 @@
       ADMIN_USER: ${ADMIN_USER}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       SERVER_FORWARD_HEADERS_STRATEGY: framework
+      FILES_DIR: /data/files
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+      APP_BASE_URL: ${APP_BASE_URL}
     restart: unless-stopped
+    volumes:
+      - textbooks:/data/files
 
   caddy:
     image: caddy:2
@@ -43,3 +49,4 @@
 volumes:
   dbdata:
   caddydata:
+  textbooks:
