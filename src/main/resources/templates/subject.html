@@ -17,6 +17,9 @@
     <th:block th:if="${subject != null}"
               th:with="yearLabel=${subject.academicYear + '–' + #numbers.formatInteger((subject.academicYear + 1) % 100, 2)}">
         <p class="year" th:text="#{subject.year(${yearLabel})}">Academic year</p>
+
+        <p th:if="${canEdit}"><a th:href="@{/manage/subject/{id}/feedback(id=${subject.id})}" th:text="#{feedback.open}">Feedback</a></p>
+
         <form th:if="${canEdit and needsReflow}" th:action="@{/manage/subject/{id}/reflow(id=${subject.id})}" method="post"
               class="reflow-form" onsubmit="return confirm('Recalculate the dates of the lessons that have not been held yet?');">
             <button type="submit" class="btn-fill" th:text="#{plan.reflow}">Reflow dates</button>

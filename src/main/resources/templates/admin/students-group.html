@@ -15,9 +15,22 @@
     <p><a th:href="@{/admin/students}" th:text="'‹ ' + #{students.back}">Back</a></p>
     <h1 th:text="#{students.group(${group.name})}">Group</h1>
     <p th:if="${members.isEmpty()}" th:text="#{students.empty}">No students</p>
+
     <ol class="student-list">
-        <li th:each="m : ${members}" th:text="${m.student.user.fullName}"></li>
+        <li th:each="m : ${members}">
+            <form method="post" class="student-row"
+                  th:action="@{/admin/students/{gid}/student/{sid}(gid=${group.id},sid=${m.student.id})}">
+                <input name="fullName" th:value="${m.student.user.fullName}" required>
+                <select name="gender" class="fancy-select">
+                    <option value="" th:selected="${m.student.gender == null}"></option>
+                    <option value="m" th:selected="${m.student.gender == 'm'}" th:text="#{student.gender.m}">Male</option>
+                    <option value="f" th:selected="${m.student.gender == 'f'}" th:text="#{student.gender.f}">Female</option>
+                </select>
+                <button type="submit" class="btn-add-lesson" th:text="#{grades.save}">Save</button>
+            </form>
+        </li>
     </ol>
+
     <form th:action="@{/admin/students/{id}(id=${group.id})}" method="post" class="lesson-form">
         <label for="fullName" th:text="#{students.name}">Full name</label>
         <input id="fullName" type="text" name="fullName" required>

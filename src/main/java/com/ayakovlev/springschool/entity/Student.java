@@ -13,4 +13,6 @@ public class Student extends BaseEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private AppUser user;
+
+    private String gender;
 }

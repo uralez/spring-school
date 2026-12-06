@@ -50,4 +50,13 @@ public class StudentService {
         membership.setActive(true);
         groupMembershipRepository.save(membership);
     }
+
+    @Transactional
+    public void updateStudent(Long studentId, String fullName, String gender) {
+        Student student = studentRepository.findById(studentId).orElseThrow();
+        if (fullName != null && !fullName.isBlank()) {
+            student.getUser().setFullName(fullName.trim());
+        }
+        student.setGender("m".equals(gender) || "f".equals(gender) ? gender : null);
+    }
 }

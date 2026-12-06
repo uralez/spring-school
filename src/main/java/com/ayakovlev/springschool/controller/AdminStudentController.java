@@ -33,4 +33,14 @@ public class AdminStudentController {
         }
         return "redirect:/admin/students/" + groupId;
     }
+
+    @PostMapping("/{groupId}/student/{studentId}")
+    public String update(@PathVariable Long groupId, @PathVariable Long studentId,
+                         @RequestParam String fullName,
+                         @RequestParam(required = false) String gender) {
+        studentService.updateStudent(studentId, fullName, gender);
+        return "redirect:/admin/students/" + groupId;
+    }
+
+
 }

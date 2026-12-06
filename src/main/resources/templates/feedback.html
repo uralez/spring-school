@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{feedback.title}">Feedback</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/leaf.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="container">
+    <p><a th:href="@{/subject/{id}(id=${subject.id})}" th:text="'‹ ' + ${subject.name}">Back</a></p>
+    <h1 th:text="#{feedback.title}">Feedback</h1>
+
+    <form method="get" th:action="@{/manage/subject/{id}/feedback(id=${subject.id})}" class="gradebook-filter">
+        <label for="fb-module" th:text="#{feedback.module}">Module</label>
+        <select id="fb-module" name="module" class="fancy-select">
+            <option th:each="n : ${#numbers.sequence(1, moduleCount)}" th:value="${n}" th:text="${n}"
+                    th:selected="${n == module}"></option>
+        </select>
+        <label for="fb-period" th:text="#{feedback.period}">Period</label>
+        <select id="fb-period" name="period" class="fancy-select">
+            <option th:each="p : ${periods}" th:value="${p.index()}" th:text="${p.index() + ': ' + p.label()}"
+                    th:selected="${p.index() == period}"></option>
+        </select>
+        <label for="fb-from" th:text="#{feedback.from}">From</label>
+        <input id="fb-from" type="date" name="from" th:value="${manual} ? ${from} : ''">
+        <label for="fb-to" th:text="#{feedback.to}">To</label>
+        <input id="fb-to" type="date" name="to" th:value="${manual} ? ${to} : ''">
+        <label class="switch">
+            <input type="checkbox" name="allTopics" value="true" th:checked="${allTopics}">
+            <span class="slider"></span>
+            <span th:text="#{feedback.alltopics}">All topics</span>
+        </label>
+        <button type="submit" class="btn-fill" th:text="#{feedback.show}">Show</button>
+    </form>
+    <p class="form-hint" th:text="#{feedback.hint}"></p>
+
+    <h2 th:text="${rangeLabel}"></h2>
+    <p th:if="${items.isEmpty()}" th:text="#{feedback.none}">No students</p>
+    <div class="fb-card" th:each="item : ${items}">
+        <h3 th:text="${item.name()}"></h3>
+        <pre class="fb-text" th:text="${item.text()}"></pre>
+        <button type="button" class="btn-fill fb-copy" th:text="#{feedback.copy}">Copy</button>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.fb-copy').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var text = b.parentNode.querySelector('.fb-text').textContent;
+            navigator.clipboard.writeText(text).then(function () {
+                var old = b.textContent;
+                b.textContent = '✓';
+                setTimeout(function () { b.textContent = old; }, 1200);
+            });
+        });
+    });
+</script>
+</body>
+</html>
