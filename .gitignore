@@ -43,3 +43,4 @@ application-local.properties
 *.tar
 
 data/
+*.dump
