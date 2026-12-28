@@ -58,6 +58,12 @@
         <label th:text="#{lesson.classwork.start}">Classwork</label>
         <textarea name="classworkStart" rows="6" class="md-input" th:text="${lesson.classworkStart}"></textarea>
         <div class="md preview" hidden></div>
+        <label th:text="#{lesson.solution}">Solution</label>
+        <textarea name="classworkStartSol" rows="4" class="md-input" th:text="${lesson.classworkStartSol}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{lesson.translation}">Translation</label>
+        <textarea name="classworkStartTr" rows="4" class="md-input" th:text="${lesson.classworkStartTr}"></textarea>
+        <div class="md preview" hidden></div>
 
         <label th:text="#{lesson.lecture}">Lecture</label>
         <textarea name="lecture" rows="10" class="md-input" th:text="${lesson.lecture}"></textarea>
@@ -66,13 +72,28 @@
         <label th:text="#{lesson.classwork.joint}">Classwork</label>
         <textarea name="classworkJoint" rows="6" class="md-input" th:text="${lesson.classworkJoint}"></textarea>
         <div class="md preview" hidden></div>
+        <label th:text="#{lesson.translation}">Translation</label>
+        <textarea name="classworkJointTr" rows="4" class="md-input" th:text="${lesson.classworkJointTr}"></textarea>
+        <div class="md preview" hidden></div>
 
         <label th:text="#{lesson.classwork.end}">Classwork</label>
         <textarea name="classworkEnd" rows="6" class="md-input" th:text="${lesson.classworkEnd}"></textarea>
         <div class="md preview" hidden></div>
+        <label th:text="#{lesson.solution}">Solution</label>
+        <textarea name="classworkEndSol" rows="4" class="md-input" th:text="${lesson.classworkEndSol}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{lesson.translation}">Translation</label>
+        <textarea name="classworkEndTr" rows="4" class="md-input" th:text="${lesson.classworkEndTr}"></textarea>
+        <div class="md preview" hidden></div>
 
         <label th:text="#{lesson.homework}">Homework</label>
         <textarea name="homework" rows="6" class="md-input" th:text="${lesson.homework}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{lesson.solution}">Solution</label>
+        <textarea name="homeworkSol" rows="4" class="md-input" th:text="${lesson.homeworkSol}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{lesson.translation}">Translation</label>
+        <textarea name="homeworkTr" rows="4" class="md-input" th:text="${lesson.homeworkTr}"></textarea>
         <div class="md preview" hidden></div>
 
         <div class="form-buttons">

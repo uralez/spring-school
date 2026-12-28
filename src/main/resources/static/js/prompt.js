@@ -32,41 +32,50 @@
         var prev = dialog.dataset.prev;
         var startRule = prev
             ? 'CLASSWORK START: 3 very easy tasks for the first 5 minutes, on the topic of the PREVIOUS lesson. '
-              + 'For the first lesson of this series the previous topic is: "' + prev + '". '
-              + 'For the other lessons it is the previous lesson of this series.'
+            + 'For the first lesson of this series the previous topic is: "' + prev + '". '
+            + 'For the other lessons it is the previous lesson of this series.'
             : 'CLASSWORK START: 3 very easy tasks for the first 5 minutes, on the topic of the previous lesson of this series. '
-              + 'For the first lesson leave this part empty.';
+            + 'For the first lesson leave this part empty.';
         return [
             'You are helping a teacher prepare lessons. Subject: ' + subject.value.trim()
-                + '. Class: ' + cls.value.trim() + '.',
+            + '. Class: ' + cls.value.trim() + '.',
             'Attached are screenshots of the textbook pages for the topic: ' + topic.value.trim() + '.',
             'Write ' + count.value + ' lessons of 45 minutes on this topic, in order.',
             '',
             'Rules:',
             '1. Use your own words and your own examples. Do not copy sentences, tasks or numbers from the textbook.',
             '2. The main language of the lesson is ' + main + '. Use simple language. Every lecture paragraph is '
-                + 'followed by its translation into ' + other + ' as a separate paragraph that starts with "> ". ',
-//                + 'The translation must be complete: never write "see the formula", write the formula again.',
+            + 'followed by its translation into ' + other + ' as a separate paragraph that starts with "> ". '
+            + 'The translation must be complete: never write "see the formula", write the formula again.',
             '3. Formulas in LaTeX: $x^2$ inside a line, $$x^2$$ on a separate line. Do not use \\( \\) or \\[ \\]. '
-                + 'Write units like $\\text{m/s}$.',
+            + 'Write units like $\\text{m/s}$.',
             '4. Output each lesson as a separate code block, so it can be copied.',
             '5. Every lesson has exactly these parts, in this order, and every part starts with its marker line:',
             '',
             '=== TOPIC ===',
-            '(one line: the lesson topic)',
             '=== CLASSWORK START ===',
+            '=== CLASSWORK START SOLUTION ===',
+            '=== CLASSWORK START TRANSLATION ===',
             '=== LECTURE ===',
             '=== CLASSWORK JOINT ===',
+            '=== CLASSWORK JOINT TRANSLATION ===',
             '=== CLASSWORK END ===',
+            '=== CLASSWORK END SOLUTION ===',
+            '=== CLASSWORK END TRANSLATION ===',
             '=== HOMEWORK ===',
+            '=== HOMEWORK SOLUTION ===',
+            '=== HOMEWORK TRANSLATION ===',
             '',
             '6. ' + startRule,
             '7. LECTURE: the explanation, with a translation after every paragraph.',
             '8. CLASSWORK JOINT: 2-3 tasks to solve together in class, with short worked solutions.',
             '9. CLASSWORK END: 3 short tasks for the last 5 minutes.',
-            '10. HOMEWORK: only 2 tasks, about 15-20 minutes in total. No answers.',
-            '11. Do not write anything outside the code blocks.',
-            '12. If the textbook pages are loaded, add the following as the first homework item: read such-and-such paragraph and such-and-such pages of the textbook.'
+            '10. HOMEWORK: only 2 tasks, about 15-20 minutes in total.',
+            '11. SOLUTION parts: one short line per task with the answer and the key step. No long explanations.',
+            '12. TRANSLATION parts: the complete translation into ' + other
+            + ' of the part before them, as one block (not paragraph by paragraph). Keep the task numbers and the formulas.',
+            '13. Do not write anything outside the code blocks.',
+            '14. If the textbook pages are loaded, add the following as the first homework item: read such-and-such paragraph and such-and-such pages of the textbook.'
         ].join('\n');
     }
 

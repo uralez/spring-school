@@ -44,12 +44,20 @@ public class LessonController {
         model.addAttribute("gradeCount", subjectService.gradeCount(lesson.getId()));
         model.addAttribute("canEditLesson", access.canEditSubject(authentication, lesson.getSubject().getId()));
 
+        model.addAttribute("classworkStartTrHtml", markdownService.toHtml(lesson.getClassworkStartTr()));
+        model.addAttribute("classworkJointTrHtml", markdownService.toHtml(lesson.getClassworkJointTr()));
+        model.addAttribute("classworkEndTrHtml", markdownService.toHtml(lesson.getClassworkEndTr()));
+        model.addAttribute("homeworkTrHtml", markdownService.toHtml(lesson.getHomeworkTr()));
+
         if (Boolean.TRUE.equals(model.getAttribute("isAdmin"))) {
             model.addAttribute("students", gradeService.studentsFor(lesson));
             model.addAttribute("grades", gradeService.gradesFor(lesson.getId()));
         }
         if (Boolean.TRUE.equals(model.getAttribute("canEditLesson"))) {
             model.addAttribute("printStudents", gradeService.studentsFor(lesson));
+            model.addAttribute("classworkStartSolHtml", markdownService.toHtml(lesson.getClassworkStartSol()));
+            model.addAttribute("classworkEndSolHtml", markdownService.toHtml(lesson.getClassworkEndSol()));
+            model.addAttribute("homeworkSolHtml", markdownService.toHtml(lesson.getHomeworkSol()));
         }
 
         return "lesson";

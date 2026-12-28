@@ -55,5 +55,7 @@
       file: db/changelog/changes/027_shift_timetable.sql
   - include:
       file: db/changelog/changes/028_gender_and_grade_kind.sql
+  - include:
+      file: db/changelog/changes/029_lesson_translations_solutions.sql
 
 

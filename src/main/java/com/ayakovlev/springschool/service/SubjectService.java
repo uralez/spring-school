@@ -91,20 +91,31 @@ public class SubjectService {
         return lessonRepository.findById(id);
     }
 
+    public record LessonTexts(String topic, String comment, LocalDate actualDate, String lecture,
+                              String classworkStart, String classworkJoint, String classworkEnd, String homework,
+                              String classworkStartTr, String classworkJointTr, String classworkEndTr, String homeworkTr,
+                              String classworkStartSol, String classworkEndSol, String homeworkSol) {
+    }
+
     @Transactional
-    public Lesson updateLesson(Long id, String topic, String comment, LocalDate actualDate,
-                               String lecture, String classworkStart, String classworkJoint,
-                               String classworkEnd, String homework) {
+    public Lesson updateLesson(Long id, LessonTexts t) {
         Lesson lesson = lessonRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        lesson.setTopic(blankToNull(topic));
-        lesson.setComment(blankToNull(comment));
-        lesson.setActualDate(actualDate);
-        lesson.setLecture(blankToNull(lecture));
-        lesson.setClassworkStart(blankToNull(classworkStart));
-        lesson.setClassworkJoint(blankToNull(classworkJoint));
-        lesson.setClassworkEnd(blankToNull(classworkEnd));
-        lesson.setHomework(blankToNull(homework));
+        lesson.setTopic(blankToNull(t.topic()));
+        lesson.setComment(blankToNull(t.comment()));
+        lesson.setActualDate(t.actualDate());
+        lesson.setLecture(blankToNull(t.lecture()));
+        lesson.setClassworkStart(blankToNull(t.classworkStart()));
+        lesson.setClassworkJoint(blankToNull(t.classworkJoint()));
+        lesson.setClassworkEnd(blankToNull(t.classworkEnd()));
+        lesson.setHomework(blankToNull(t.homework()));
+        lesson.setClassworkStartTr(blankToNull(t.classworkStartTr()));
+        lesson.setClassworkJointTr(blankToNull(t.classworkJointTr()));
+        lesson.setClassworkEndTr(blankToNull(t.classworkEndTr()));
+        lesson.setHomeworkTr(blankToNull(t.homeworkTr()));
+        lesson.setClassworkStartSol(blankToNull(t.classworkStartSol()));
+        lesson.setClassworkEndSol(blankToNull(t.classworkEndSol()));
+        lesson.setHomeworkSol(blankToNull(t.homeworkSol()));
         return lesson;
     }
 

@@ -252,3 +252,17 @@ section h2 { margin-top: 28px; }
 .fb-card h3 { color: var(--green-dark); margin-bottom: 4px; }
 .fb-text { white-space: pre-wrap; font-family: inherit; margin: 0 0 10px; }
 
+.lesson-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+    flex-direction: column;
+    align-items: flex-start; /* чтобы кнопки не растягивались на всю ширину экрана */
+    gap: 8px; /* отступ между строками (подберите под себя) */
+}
+.lesson-anchors a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+.lesson-section { scroll-margin-top: 12px; }
+.lesson-extra { margin: 8px 0; }
+.lesson-extra summary { cursor: pointer; font-weight: 700; color: var(--green-dark); }
+.lesson-extra .md { color: #5b6b57; }

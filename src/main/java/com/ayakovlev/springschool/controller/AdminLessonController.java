@@ -50,9 +50,18 @@ public class AdminLessonController {
                        @RequestParam(required = false) String classworkStart,
                        @RequestParam(required = false) String classworkJoint,
                        @RequestParam(required = false) String classworkEnd,
-                       @RequestParam(required = false) String homework) {
-        subjectService.updateLesson(id, topic, comment, actualDate, lecture,
-                classworkStart, classworkJoint, classworkEnd, homework);
+                       @RequestParam(required = false) String homework,
+                       @RequestParam(required = false) String classworkStartTr,
+                       @RequestParam(required = false) String classworkJointTr,
+                       @RequestParam(required = false) String classworkEndTr,
+                       @RequestParam(required = false) String homeworkTr,
+                       @RequestParam(required = false) String classworkStartSol,
+                       @RequestParam(required = false) String classworkEndSol,
+                       @RequestParam(required = false) String homeworkSol) {
+        subjectService.updateLesson(id, new SubjectService.LessonTexts(topic, comment, actualDate, lecture,
+                classworkStart, classworkJoint, classworkEnd, homework,
+                classworkStartTr, classworkJointTr, classworkEndTr, homeworkTr,
+                classworkStartSol, classworkEndSol, homeworkSol));
         return "redirect:/lesson/" + id;
     }
 

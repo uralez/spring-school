@@ -5,10 +5,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var FIELDS = {
         'TOPIC': 'topic',
         'CLASSWORK START': 'classworkStart',
+        'CLASSWORK START SOLUTION': 'classworkStartSol',
+        'CLASSWORK START TRANSLATION': 'classworkStartTr',
         'LECTURE': 'lecture',
         'CLASSWORK JOINT': 'classworkJoint',
+        'CLASSWORK JOINT TRANSLATION': 'classworkJointTr',
         'CLASSWORK END': 'classworkEnd',
-        'HOMEWORK': 'homework'
+        'CLASSWORK END SOLUTION': 'classworkEndSol',
+        'CLASSWORK END TRANSLATION': 'classworkEndTr',
+        'HOMEWORK': 'homework',
+        'HOMEWORK SOLUTION': 'homeworkSol',
+        'HOMEWORK TRANSLATION': 'homeworkTr'
     };
 
     function refresh(area) {

@@ -38,6 +38,14 @@ public class Lesson extends BaseEntity {
     @JoinColumn(name = "slot_id")
     private LessonSlot slot;
 
+    private String classworkStartTr;
+    private String classworkJointTr;
+    private String classworkEndTr;
+    private String homeworkTr;
+    private String classworkStartSol;
+    private String classworkEndSol;
+    private String homeworkSol;
+
     public LocalDate getPlannedDate() {
         return slot != null ? slot.getSlotDate() : null;
     }
