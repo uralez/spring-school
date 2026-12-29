@@ -4,6 +4,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var FIELDS = {
         'TOPIC': 'topic',
+        'OBJECTIVES': 'objectives',
+        'WHY LEARN THIS': 'whyLearn',
+        'WARM UP': 'scriptWarmup',
+        'HOOK': 'scriptHook',
+        'INTERACTIVE EXPLANATION': 'scriptExplain',
+        'PRACTICE': 'scriptPractice',
+        'CONCLUSION': 'scriptConclusion',
         'CLASSWORK START': 'classworkStart',
         'CLASSWORK START SOLUTION': 'classworkStartSol',
         'CLASSWORK START TRANSLATION': 'classworkStartTr',
@@ -84,5 +91,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 refresh(field);
             }
         });
+        if ('MINUTES' in parsed) {
+            var nums = parsed['MINUTES'].match(/\d+/g) || [];
+            ['minWarmup', 'minHook', 'minExplain', 'minPractice', 'minConclusion'].forEach(function (name, i) {
+                var f = document.querySelector('[name="' + name + '"]');
+                if (f && nums[i] !== undefined) {
+                    f.value = nums[i];
+                }
+            });
+        }
     });
 });

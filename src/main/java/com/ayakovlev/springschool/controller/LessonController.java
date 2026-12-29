@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Controller
 @RequiredArgsConstructor
 public class LessonController {
@@ -22,6 +24,42 @@ public class LessonController {
     private final MarkdownService markdownService;
     private final GradeService gradeService;
     private final AccessService access;
+
+    public record ScriptRow(String key, int minutes, String from, String to, String html) {
+    }
+
+    private static final java.time.format.DateTimeFormatter HH_MM =
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+
+    private List<ScriptRow> scriptRows(Lesson l) {
+        int[] defaults = {3, 5, 15, 15};
+        Integer[] stored = {l.getMinWarmup(), l.getMinHook(), l.getMinExplain(), l.getMinPractice(), l.getMinConclusion()};
+        String[] texts = {l.getScriptWarmup(), l.getScriptHook(), l.getScriptExplain(),
+                l.getScriptPractice(), l.getScriptConclusion()};
+        String[] keys = {"warmup", "hook", "explain", "practice", "conclusion"};
+        int[] minutes = new int[5];
+        int used = 0;
+        for (int i = 0; i < 4; i++) {
+            minutes[i] = stored[i] != null ? stored[i] : defaults[i];
+            used += minutes[i];
+        }
+        minutes[4] = stored[4] != null ? stored[4] : Math.max(45 - used, 0);
+        java.time.LocalTime time = l.getSlot() != null ? l.getSlot().getStartTime() : null;
+        List<ScriptRow> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            String from = null;
+            String to = null;
+            if (time != null) {
+                from = time.format(HH_MM);
+                time = time.plusMinutes(minutes[i]);
+                to = time.format(HH_MM);
+            }
+            if (texts[i] != null && !texts[i].isBlank()) {
+                rows.add(new ScriptRow(keys[i], minutes[i], from, to, markdownService.toHtml(texts[i])));
+            }
+        }
+        return rows;
+    }
 
     @GetMapping("/lesson/{id}")
     public String lesson(@PathVariable Long id, Model model, Authentication authentication) {
@@ -59,6 +97,11 @@ public class LessonController {
             model.addAttribute("classworkEndSolHtml", markdownService.toHtml(lesson.getClassworkEndSol()));
             model.addAttribute("homeworkSolHtml", markdownService.toHtml(lesson.getHomeworkSol()));
         }
+
+        model.addAttribute("objectivesHtml", markdownService.toHtml(lesson.getObjectives()));
+        model.addAttribute("whyLearnHtml", markdownService.toHtml(lesson.getWhyLearn()));
+        model.addAttribute("scriptRows", Boolean.TRUE.equals(model.getAttribute("canEditLesson"))
+                ? scriptRows(lesson) : List.of());
 
         return "lesson";
     }

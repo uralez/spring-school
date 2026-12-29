@@ -1,5 +1,6 @@
 package com.ayakovlev.springschool.controller;
 
+import com.ayakovlev.springschool.dto.LessonScriptForm;
 import com.ayakovlev.springschool.entity.Lesson;
 import com.ayakovlev.springschool.entity.SchoolClass;
 import com.ayakovlev.springschool.service.GradeService;
@@ -38,6 +39,13 @@ public class AdminLessonController {
         model.addAttribute("promptLanguage", lesson.getSubject().getLanguage().toUpperCase());
         model.addAttribute("promptPrevTopic", subjectService.previousTopic(lesson));
 
+        String materialsText = lesson.getMaterials().stream()
+                .map(m -> m.getMaterial().getUrl() + " | "
+                        + (m.getMaterial().getComment() == null ? "" : m.getMaterial().getComment()) + " | "
+                        + (m.getComment() == null ? "" : m.getComment()))
+                .collect(Collectors.joining("\n"));
+        model.addAttribute("materialsText", materialsText);
+
         return "admin/lesson-form";
     }
 
@@ -57,11 +65,13 @@ public class AdminLessonController {
                        @RequestParam(required = false) String homeworkTr,
                        @RequestParam(required = false) String classworkStartSol,
                        @RequestParam(required = false) String classworkEndSol,
-                       @RequestParam(required = false) String homeworkSol) {
+                       @RequestParam(required = false) String homeworkSol,
+                       @ModelAttribute LessonScriptForm script) {
         subjectService.updateLesson(id, new SubjectService.LessonTexts(topic, comment, actualDate, lecture,
                 classworkStart, classworkJoint, classworkEnd, homework,
                 classworkStartTr, classworkJointTr, classworkEndTr, homeworkTr,
                 classworkStartSol, classworkEndSol, homeworkSol));
+        subjectService.updateScript(id, script);
         return "redirect:/lesson/" + id;
     }
 

@@ -116,6 +116,10 @@
     </nav>
 
     <nav class="lesson-anchors no-print">
+        <a href="#objectives" th:if="${!#strings.isEmpty(objectivesHtml) or !#strings.isEmpty(whyLearnHtml)}" th:text="#{lesson.objectives}">Objectives</a>
+        <a href="#script" th:if="${!scriptRows.isEmpty()}" th:text="#{lesson.script}">Script</a>
+        <a href="#materials" th:if="${!lesson.materials.isEmpty()}" th:text="#{lesson.materials}">Materials</a>
+
         <a href="#lecture" th:if="${!#strings.isEmpty(lectureHtml)}" th:text="#{lesson.lecture}">Lecture</a>
         <a href="#classwork-start" th:if="${!#strings.isEmpty(classworkStartHtml)}" th:text="#{lesson.classwork.start}">Start</a>
         <a href="#classwork-joint" th:if="${!#strings.isEmpty(classworkJointHtml)}" th:text="#{lesson.classwork.joint}">Joint</a>
@@ -123,6 +127,25 @@
         <a href="#homework" th:if="${!#strings.isEmpty(homeworkHtml)}" th:text="#{lesson.homework}">Homework</a>
         <a href="#grades" th:if="${isAdmin}" th:text="#{grades.title}">Grades</a>
     </nav>
+
+    <section id="objectives" class="lesson-section" th:if="${!#strings.isEmpty(objectivesHtml) or !#strings.isEmpty(whyLearnHtml)}">
+        <h2 th:text="#{lesson.objectives}">Objectives</h2>
+        <div class="md" th:utext="${objectivesHtml}"></div>
+        <h3 th:if="${!#strings.isEmpty(whyLearnHtml)}" th:text="#{lesson.whylearn}">Why learn this?</h3>
+        <div class="md" th:utext="${whyLearnHtml}"></div>
+    </section>
+
+    <section id="script" class="lesson-section no-print" th:if="${!scriptRows.isEmpty()}">
+        <h2 th:text="#{lesson.script}">Lesson script</h2>
+        <div class="script-row" th:each="r : ${scriptRows}">
+            <div class="script-head">
+                <span th:if="${r.from() != null}" th:text="${r.from() + ' – ' + r.to()}"></span>
+                <b th:text="#{${'script.' + r.key()}}"></b>
+                <span th:text="'(' + ${r.minutes()} + ' min)'"></span>
+            </div>
+            <div class="md" th:utext="${r.html()}"></div>
+        </div>
+    </section>
 
     <section id="lecture" class="lesson-section" th:if="${!#strings.isEmpty(lectureHtml)}">
         <h2 th:text="#{lesson.lecture}">Lecture</h2>
@@ -179,7 +202,15 @@
         </details>
     </section>
 
-
+    <section id="materials" class="lesson-section" th:if="${!lesson.materials.isEmpty()}">
+        <h2 th:text="#{lesson.materials}">Useful materials</h2>
+        <ul>
+            <li th:each="m : ${lesson.materials}">
+                <a th:href="${m.material.url}" th:text="${m.material.url}" target="_blank" rel="noopener"></a>
+                <span th:if="${m.shownComment != null}" th:text="' – ' + ${m.shownComment}"></span>
+            </li>
+        </ul>
+    </section>
 
     <section class="lesson-section no-print" id="grades" th:if="${isAdmin}">
         <h2 th:text="#{grades.title}">Grades</h2>

@@ -1,5 +1,6 @@
 package com.ayakovlev.springschool.service;
 
+import com.ayakovlev.springschool.dto.LessonScriptForm;
 import com.ayakovlev.springschool.dto.PlanItem;
 import com.ayakovlev.springschool.dto.TextbookEntry;
 import com.ayakovlev.springschool.dto.TextbookGroup;
@@ -29,12 +30,63 @@ public class SubjectService {
     private final StudentGradeRepository studentGradeRepository;
     private final TopicListParser topicListParser;
     private final CalendarDayRepository calendarDayRepository;
+    private final MaterialRepository materialRepository;
 
-//    @Transactional(readOnly = true)
-//    public Optional<Subject> find(String name, String className, LocalDate today) {
-//        int year = today.getMonthValue() >= 9 ? today.getYear() : today.getYear() - 1;
-//        return subjectRepository.findByNameYearAndClass(name, year, className);
-//    }
+    @Transactional
+    public void updateScript(Long id, LessonScriptForm f) {
+        Lesson lesson = lessonRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        lesson.setObjectives(blankToNull(f.getObjectives()));
+        lesson.setWhyLearn(blankToNull(f.getWhyLearn()));
+        lesson.setScriptWarmup(blankToNull(f.getScriptWarmup()));
+        lesson.setScriptHook(blankToNull(f.getScriptHook()));
+        lesson.setScriptExplain(blankToNull(f.getScriptExplain()));
+        lesson.setScriptPractice(blankToNull(f.getScriptPractice()));
+        lesson.setScriptConclusion(blankToNull(f.getScriptConclusion()));
+        lesson.setMinWarmup(f.getMinWarmup());
+        lesson.setMinHook(f.getMinHook());
+        lesson.setMinExplain(f.getMinExplain());
+        lesson.setMinPractice(f.getMinPractice());
+        lesson.setMinConclusion(f.getMinConclusion());
+        syncMaterials(lesson, f.getMaterials());
+    }
+
+    private void syncMaterials(Lesson lesson, String text) {
+        lesson.getMaterials().clear();
+        lessonRepository.flush();
+        Set<String> seen = new HashSet<>();
+        int position = 0;
+        for (String line : (text == null ? "" : text).split("\\R")) {
+            String[] parts = line.split("\\|", 3);
+            String url = parts[0].trim();
+            if (url.isEmpty()) {
+                continue;
+            }
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+            if (!seen.add(url)) {
+                continue;
+            }
+            String materialComment = parts.length > 1 ? blankToNull(parts[1]) : null;
+            String lessonComment = parts.length > 2 ? blankToNull(parts[2]) : null;
+            Material material = materialRepository.findByUrl(url).orElse(null);
+            if (material == null) {
+                material = new Material();
+                material.setUrl(url);
+                material.setComment(materialComment);
+                material = materialRepository.save(material);
+            } else if (materialComment != null) {
+                material.setComment(materialComment);
+            }
+            LessonMaterial link = new LessonMaterial();
+            link.setLesson(lesson);
+            link.setMaterial(material);
+            link.setComment(lessonComment);
+            link.setPosition(position++);
+            lesson.getMaterials().add(link);
+        }
+    }
 
     @Transactional(readOnly = true)
     public List<Lesson> lessons(Long subjectId) {

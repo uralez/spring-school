@@ -65,6 +65,50 @@
         <textarea name="classworkStartTr" rows="4" class="md-input" th:text="${lesson.classworkStartTr}"></textarea>
         <div class="md preview" hidden></div>
 
+        <label th:text="#{lesson.objectives}">Objectives</label>
+        <textarea name="objectives" rows="4" class="md-input" th:text="${lesson.objectives}"></textarea>
+        <div class="md preview" hidden></div>
+
+        <label th:text="#{lesson.whylearn}">Why learn this?</label>
+        <textarea name="whyLearn" rows="3" class="md-input" th:text="${lesson.whyLearn}"></textarea>
+        <div class="md preview" hidden></div>
+
+        <h3 th:text="#{lesson.script}">Lesson script</h3>
+
+        <label th:text="#{script.warmup}">Warm up</label>
+        <textarea name="scriptWarmup" rows="3" class="md-input" th:text="${lesson.scriptWarmup}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{admin.script.minutes}">Minutes</label>
+        <input type="number" min="0" max="45" name="minWarmup" th:value="${lesson.minWarmup}">
+
+        <label th:text="#{script.hook}">Hook</label>
+        <textarea name="scriptHook" rows="3" class="md-input" th:text="${lesson.scriptHook}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{admin.script.minutes}">Minutes</label>
+        <input type="number" min="0" max="45" name="minHook" th:value="${lesson.minHook}">
+
+        <label th:text="#{script.explain}">Interactive explanation</label>
+        <textarea name="scriptExplain" rows="3" class="md-input" th:text="${lesson.scriptExplain}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{admin.script.minutes}">Minutes</label>
+        <input type="number" min="0" max="45" name="minExplain" th:value="${lesson.minExplain}">
+
+        <label th:text="#{script.practice}">Practice</label>
+        <textarea name="scriptPractice" rows="3" class="md-input" th:text="${lesson.scriptPractice}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{admin.script.minutes}">Minutes</label>
+        <input type="number" min="0" max="45" name="minPractice" th:value="${lesson.minPractice}">
+
+        <label th:text="#{script.conclusion}">Conclusion</label>
+        <textarea name="scriptConclusion" rows="3" class="md-input" th:text="${lesson.scriptConclusion}"></textarea>
+        <div class="md preview" hidden></div>
+        <label th:text="#{admin.script.minutes}">Minutes</label>
+        <input type="number" min="0" max="45" name="minConclusion" th:value="${lesson.minConclusion}">
+
+        <label th:text="#{lesson.materials}">Useful materials</label>
+        <p class="form-hint" th:text="#{admin.materials.hint}"></p>
+        <textarea name="materials" rows="4" th:text="${materialsText}"></textarea>
+
         <label th:text="#{lesson.lecture}">Lecture</label>
         <textarea name="lecture" rows="10" class="md-input" th:text="${lesson.lecture}"></textarea>
         <div class="md preview" hidden></div>

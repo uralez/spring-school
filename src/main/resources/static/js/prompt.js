@@ -53,6 +53,14 @@
             '5. Every lesson has exactly these parts, in this order, and every part starts with its marker line:',
             '',
             '=== TOPIC ===',
+            '=== OBJECTIVES ===',
+            '=== WHY LEARN THIS ===',
+            '=== WARM UP ===',
+            '=== HOOK ===',
+            '=== INTERACTIVE EXPLANATION ===',
+            '=== PRACTICE ===',
+            '=== CONCLUSION ===',
+            '=== MINUTES ===',
             '=== CLASSWORK START ===',
             '=== CLASSWORK START SOLUTION ===',
             '=== CLASSWORK START TRANSLATION ===',
@@ -74,8 +82,23 @@
             '11. SOLUTION parts: one short line per task with the answer and the key step. No long explanations.',
             '12. TRANSLATION parts: the complete translation into ' + other
             + ' of the part before them, as one block (not paragraph by paragraph). Keep the task numbers and the formulas.',
-            '13. Do not write anything outside the code blocks.',
-            '14. If the textbook pages are loaded, add the following as the first homework item: read such-and-such paragraph and such-and-such pages of the textbook.'
+            '13. OBJECTIVES (in ' + main + '): 2-3 bullet points starting with "Students will be able to". '
+            + 'WHY LEARN THIS (in ' + main + '): 1-2 sentences about where this is used in real life.',
+            '14. The parts WARM UP, HOOK, INTERACTIVE EXPLANATION, PRACTICE, CONCLUSION are notes for the teacher. '
+            + 'Write them in Russian, short and practical. '
+            + 'WARM UP (2-5 min): a short game or physical activity, not just questions; give one main idea and one backup. '
+            + 'Ideas: pass a ball and name a quantity, then its unit, then the next quantity; hangman with a term from the previous topics '
+            + '(give the word and the number of letters); three true/false statements with a demonstration; guess a quantity; '
+            + 'a riddle built from formula symbols. '
+            + 'HOOK (about 5 min): a question or a short story that connects the topic to real life, with a number to calculate if possible. '
+            + 'INTERACTIVE EXPLANATION (about 15 min): how to explain with the students taking part, based on the LECTURE. '
+            + 'PRACTICE (about 15 min): which tasks of CLASSWORK JOINT and CLASSWORK END to use and how to organize the work. '
+            + 'CONCLUSION (about 5 min): 2-3 closing questions.',
+            '15. MINUTES: five whole numbers separated by commas for warm up, hook, explanation, practice and conclusion. '
+            + 'The sum must be exactly 45. Move the minutes between the parts according to how much content the lesson has.',
+            '16. If the textbook pages are loaded, add the following as the first homework item: '
+            + 'read such-and-such paragraph and such-and-such pages of the textbook.',
+            '17. Do not write anything outside the code blocks.'
         ].join('\n');
     }
 

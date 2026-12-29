@@ -266,3 +266,7 @@ section h2 { margin-top: 28px; }
 .lesson-extra { margin: 8px 0; }
 .lesson-extra summary { cursor: pointer; font-weight: 700; color: var(--green-dark); }
 .lesson-extra .md { color: #5b6b57; }
+
+.script-row { border-left: 4px solid var(--green); padding: 2px 12px; margin: 10px 0; }
+.script-head { font-weight: 400; color: #5b6b57; }
+.script-head b { color: var(--green-dark); margin: 0 6px; }

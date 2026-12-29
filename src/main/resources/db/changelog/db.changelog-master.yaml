@@ -57,5 +57,5 @@
       file: db/changelog/changes/028_gender_and_grade_kind.sql
   - include:
       file: db/changelog/changes/029_lesson_translations_solutions.sql
-
-
+  - include:
+      file: db/changelog/changes/030_script_objectives_materials.sql
