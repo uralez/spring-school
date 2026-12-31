@@ -95,28 +95,50 @@ public class SubjectService {
 
     @Transactional(readOnly = true)
     public List<PlanItem> buildPlan(Subject subject) {
+        // 1. Получить список всех уроков по предмету за год (для Физики-8 это прмерно 90 штук)
         List<Lesson> lessons = lessonRepository.findBySubjectIdOrderByLessonNumber(subject.getId());
-        long shift = subject.getAcademicYear() - 2026L;
+        // 2. Получить список модулей (5 штук за 2026 год)
         List<AcademicModule> modules = academicModuleRepository.findAll(Sort.by("moduleNumber"));
+        // 3. список модулей/каникул/недель : record PlanItem(String kind, Integer moduleNumber, LocalDate from, LocalDate to, Integer weekNumber, List<Lesson> lessons)
         List<PlanItem> items = new ArrayList<>();
+        // 4. сдвиг в годах: для 2026 это 0, для 2027 это 1
+        long shift = subject.getAcademicYear() - 2026L;
+
+        Map<LocalDate, List<Lesson>> byWeek  = lessons.stream()
+                .filter(l -> l.getPlannedDate() != null)
+                .collect(Collectors.groupingBy(
+                        l -> l.getPlannedDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                ));
+
         int weekNumber = 0;
+        // 5. Цикл по модулям: от 0 до 4
         for (int i = 0; i < modules.size(); i++) {
+            // 6. Получить текущий модуль
             AcademicModule m = modules.get(i);
+            // 7. Получить дату начала модуля; а зачем год может увеличться на 1?
             LocalDate start = m.getStartDate().plusYears(shift);
+            // 8. Получить дату конца модуля; а зачем год может увеличться на 1?
             LocalDate end = m.getEndDate().plusYears(shift);
+            // 9. Добавляем модуль в список items
             items.add(PlanItem.module(m.getModuleNumber()));
-            Map<LocalDate, List<Lesson>> byWeek = lessons.stream()
-                    .filter(l -> l.getPlannedDate() != null
-                            && !l.getPlannedDate().isBefore(start) && !l.getPlannedDate().isAfter(end))
-                    .collect(Collectors.groupingBy(
-                            l -> l.getPlannedDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)),
-                            LinkedHashMap::new, Collectors.toList()));
-            for (List<Lesson> week : byWeek.values()) {
-                items.add(PlanItem.week(++weekNumber, week));
+
+            LocalDate monday = start.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            while (!monday.isAfter(end)) {
+                LocalDate sunday = monday.plusDays(6);
+                List<Lesson> weekLessons = byWeek.getOrDefault(monday, List.of()).stream()
+                        .filter(l -> !l.getPlannedDate().isBefore(start) && !l.getPlannedDate().isAfter(end))
+                        .toList();
+                items.add(PlanItem.week(++weekNumber, monday, sunday, weekLessons));
+                monday = monday.plusWeeks(1);
             }
+
+            // 20. Если этот модуль не последний...
             if (i + 1 < modules.size()) {
+                // 21. Получить стартовую дату следующего модуля
                 LocalDate nextStart = modules.get(i + 1).getStartDate().plusYears(shift);
+                // 22. Если стартовая дата следующего модуля наступает не сразу после конца текущего модуля
                 if (nextStart.isAfter(end.plusDays(1))) {
+                    // 23. Добавить блок каникул
                     items.add(PlanItem.vacation(end.plusDays(1), nextStart.minusDays(1)));
                 }
             }

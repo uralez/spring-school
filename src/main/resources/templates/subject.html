@@ -141,12 +141,29 @@
                         <td colspan="4"
                             th:text="#{plan.vacation(${#temporals.format(item.from(), 'd MMM', enLocale)}, ${#temporals.format(item.to(), 'd MMM', enLocale)})}"></td>
                     </tr>
+
                     <th:block th:if="${item.kind() == 'week'}">
+                        <tr th:if="${item.lessons().isEmpty()}" th:classappend="${'m' + item.from().monthValue}">
+                            <td class="week-cell" th:classappend="${'m' + item.from().monthValue}">
+                                <div class="vert">
+                                    <span th:text="#{plan.week(${item.weekNumber()})}"></span>
+                                    <small style="font-size: 0.75em; font-weight: 400;"
+                                           th:text="${#temporals.format(item.from(), 'd MMM', enLocale) + ' – ' + #temporals.format(item.to(), 'd MMM', enLocale)}"></small>
+                                </div>
+                            </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
                         <tr th:each="l, st : ${item.lessons()}" th:id="${'lesson-' + l.id}"
                             th:classappend="${'m' + l.plannedDate.monthValue + (l.lessonType != 'lesson' ? ' row-' + l.lessonType : '') + (l.id == currentId ? ' current' : '') + (offDays.containsKey(l.plannedDate) ? ' off-day' : '')}">
                             <td th:if="${st.first}" th:rowspan="${st.size}" class="week-cell"
                                 th:classappend="${'m' + l.plannedDate.monthValue}">
-                                <span class="vert" th:text="#{plan.week(${item.weekNumber()})}"></span>
+                                <div class="vert">
+                                    <span th:text="#{plan.week(${item.weekNumber()})}"></span>
+                                    <small style="font-size: 0.75em; font-weight: 400;"
+                                           th:text="${#temporals.format(item.from(), 'd MMM', enLocale) + ' – ' + #temporals.format(item.to(), 'd MMM', enLocale)}"></small>
+                                </div>
                             </td>
                             <td th:text="${l.lessonNumber}"></td>
                             <td th:text="${#temporals.format(l.plannedDate, 'd MMM, EEE', enLocale)}"></td>
@@ -167,6 +184,8 @@
                             </td>
                         </tr>
                     </th:block>
+
+
                 </th:block>
                 </tbody>
             </table>

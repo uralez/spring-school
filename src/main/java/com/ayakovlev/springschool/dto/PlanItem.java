@@ -16,7 +16,7 @@ public record PlanItem(String kind, Integer moduleNumber, LocalDate from, LocalD
         return new PlanItem("vacation", null, from, to, null, List.of());
     }
 
-    public static PlanItem week(int number, List<Lesson> lessons) {
-        return new PlanItem("week", null, null, null, number, lessons);
+    public static PlanItem week(int number, LocalDate from, LocalDate to, List<Lesson> lessons) {
+        return new PlanItem("week", null, from, to, number, lessons);
     }
 }

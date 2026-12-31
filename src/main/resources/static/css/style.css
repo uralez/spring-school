@@ -53,8 +53,10 @@ td.time { background: var(--green-light); color: var(--green-dark); font-weight:
 .plan td, .plan th { height: auto; }
 .plan .module-row td { background: var(--green-dark); color: #fff; font-weight: 800; text-align: center; }
 .plan .vacation-row td { background: #fff; border: 2px dashed var(--green); color: #5b6b57; font-style: italic; text-align: center; }
-.plan .week-cell { width: 44px; padding: 4px; text-align: center; color: var(--green-dark); font-weight: 700; }
-.plan .vert { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+
+.plan .week-cell { width: 52px; padding: 4px; text-align: center; color: var(--green-dark); font-weight: 700; vertical-align: middle;}
+.plan .vert { display: inline-flex; flex-direction: column; align-items: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; line-height: 1.15; }
+
 .plan .row-test td { font-weight: 800; }
 .plan .row-review td { font-style: italic; }
 .plan .m9, .plan .m9 td { background: #fff3e0; }

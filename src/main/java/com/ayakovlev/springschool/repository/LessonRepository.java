@@ -1,6 +1,7 @@
 package com.ayakovlev.springschool.repository;
 
 import com.ayakovlev.springschool.entity.Lesson;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -12,6 +13,7 @@ import java.util.Set;
 
 public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
+    @EntityGraph(attributePaths = {"slot"})
     List<Lesson> findBySubjectIdOrderByLessonNumber(Long subjectId);
 
     Optional<Lesson> findBySubjectIdAndLessonNumber(Long subjectId, Integer lessonNumber);
