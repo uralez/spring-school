@@ -24,16 +24,16 @@ public class ReflowService {
     private final LessonSlotRepository lessonSlotRepository;
     private final StudentGradeRepository studentGradeRepository;
 
-    private record Layout(List<LocalDate> available, List<Lesson> movable, List<LocalDate> free) {
+    private record Diff(Map<LocalDate, TimetableEntry> missing, List<LessonSlot> extra) {
     }
 
-    private Layout layout(Subject subject) {
+    private Diff diff(Subject subject) {
         List<TimetableEntry> timetable = timetableEntryRepository.findBySubjectIdOrderByStartTime(subject.getId());
         if (timetable.isEmpty()) {
             return null;
         }
         int year = subject.getAcademicYear();
-        List<LocalDate> available = new ArrayList<>();
+        Map<LocalDate, TimetableEntry> available = new TreeMap<>();
         for (CalendarDay day : calendarDayRepository
                 .findByCalendarDateBetween(LocalDate.of(year, 9, 1), LocalDate.of(year + 1, 8, 31))) {
             if (!"working".equals(day.getDayType())) {
@@ -45,126 +45,80 @@ public class ReflowService {
                         && !entry.getValidFrom().isAfter(date)
                         && (entry.getValidTo() == null || !entry.getValidTo().isBefore(date));
                 if (active) {
-                    available.add(date);
+                    available.putIfAbsent(date, entry);
                 }
             }
         }
-        Collections.sort(available);
 
         Set<Long> graded = studentGradeRepository.gradedLessonIds(subject.getId());
-        List<Lesson> movable = new ArrayList<>();
-        LocalDate lastFixed = LocalDate.MIN;
+        Set<Long> gradedSlots = new HashSet<>();
         for (Lesson l : lessonRepository.findBySubjectIdOrderByLessonNumber(subject.getId())) {
-            boolean fixed = l.getActualDate() != null || graded.contains(l.getId());
-            if (!fixed) {
-                movable.add(l);
-            } else if (l.getPlannedDate() != null && l.getPlannedDate().isAfter(lastFixed)) {
-                lastFixed = l.getPlannedDate();
+            if (l.getSlot() != null && graded.contains(l.getId())) {
+                gradedSlots.add(l.getSlot().getId());
             }
         }
-        LocalDate boundary = lastFixed;
-        List<LocalDate> free = available.stream().filter(d -> d.isAfter(boundary)).toList();
-        return new Layout(available, movable, free);
+
+        Map<LocalDate, TimetableEntry> missing = new TreeMap<>(available);
+        List<LessonSlot> extra = new ArrayList<>();
+        for (LessonSlot s : lessonSlotRepository.findBySubjectIdOrderBySlotNumber(subject.getId())) {
+            missing.remove(s.getSlotDate());
+            if (!available.containsKey(s.getSlotDate()) && !gradedSlots.contains(s.getId())) {
+                extra.add(s);
+            }
+        }
+        return new Diff(missing, extra);
     }
 
     @Transactional(readOnly = true)
     public boolean needsReflow(Long subjectId) {
         Subject subject = subjectRepository.findById(subjectId).orElseThrow();
-        Layout layout = layout(subject);
-        if (layout == null) {
+        Diff diff = diff(subject);
+        if (diff == null || diff.missing().isEmpty() && diff.extra().isEmpty()) {
             return false;
         }
-        if (layout.free().size() != layout.movable().size()) {
-            log.warn("REFLOW: free=" + layout.free().size() + " movable=" + layout.movable().size() + ", subject: " + subject.getName() + "-" + subject.getClasses());
-            //System.out.println("REFLOW: free=" + layout.free().size() + " movable=" + layout.movable().size());
-            return true;
-        }
-        for (int i = 0; i < layout.free().size(); i++) {
-            if (!layout.free().get(i).equals(layout.movable().get(i).getPlannedDate())) {
-                log.warn("REFLOW: difference at " + i + ": free=" + layout.free().get(i)
-                        + ", lesson=" + layout.movable().get(i).getPlannedDate() + ", subject: " + subject.getName() + "-" + subject.getClasses());
-//                System.out.println("REFLOW: difference at " + i + ": free=" + layout.free().get(i)
-//                        + ", lesson=" + layout.movable().get(i).getPlannedDate());
-                return true;
-            }
-        }
-        return false;
+        log.warn("Reflow needed, subject id={}. Missing dates: {}. Dates to remove: {}",
+                subjectId, diff.missing().keySet(),
+                diff.extra().stream().map(LessonSlot::getSlotDate).toList());
+        return true;
     }
 
     @Transactional
     public void reflow(Long subjectId) {
         Subject subject = subjectRepository.findById(subjectId).orElseThrow();
-        Layout layout = layout(subject);
-        if (layout == null) {
+        Diff diff = diff(subject);
+        if (diff == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
-        List<LessonSlot> existing = lessonSlotRepository.findBySubjectIdOrderBySlotNumber(subjectId);
-        Map<LocalDate, LessonSlot> byDate = new HashMap<>();
-        for (LessonSlot s : existing) {
-            byDate.put(s.getSlotDate(), s);
-        }
-        List<LocalDate> free = layout.free();
 
-        for (Lesson l : layout.movable()) {
-            l.setSlot(null);
-//            l.setPlannedDate(null);
+        for (Lesson l : lessonRepository.findBySubjectIdOrderByLessonNumber(subjectId)) {
+            if (l.getSlot() != null && diff.extra().contains(l.getSlot())) {
+                l.setSlot(null);
+            }
         }
         lessonRepository.flush();
-
-        Set<LocalDate> keep = new HashSet<>(free);
-        for (Lesson l : lessonRepository.findBySubjectIdOrderByLessonNumber(subjectId)) {
-            if (l.getSlot() != null) {
-                keep.add(l.getSlot().getSlotDate());
-            }
-        }
-        for (LessonSlot s : existing) {
-            if (!keep.contains(s.getSlotDate())) {
-                lessonSlotRepository.delete(s);
-            }
-        }
+        lessonSlotRepository.deleteAll(diff.extra());
         lessonSlotRepository.flush();
 
-        Map<LocalDate, LessonSlot> slots = new HashMap<>();
-        for (LessonSlot s : lessonSlotRepository.findBySubjectIdOrderBySlotNumber(subjectId)) {
-            slots.put(s.getSlotDate(), s);
-        }
-        List<LessonSlot> fresh = new ArrayList<>();
-        for (LocalDate d : free) {
-            if (!slots.containsKey(d)) {
-                LessonSlot s = new LessonSlot();
-                s.setSubject(subject);
-                s.setSlotDate(d);
-                s.setSlotNumber(900000 + fresh.size());
-                fresh.add(s);
-                slots.put(d, s);
-            }
-        }
-        lessonSlotRepository.saveAll(fresh);
-
-        int i = 0;
-        for (Lesson l : layout.movable()) {
-            if (i < free.size()) {
-                LessonSlot s = slots.get(free.get(i++));
-                l.setSlot(s);
-//                l.setPlannedDate(s.getSlotDate());
-            }
-        }
-        List<Lesson> created = new ArrayList<>();
         int temp = 900000;
-        while (i < free.size()) {
-            LessonSlot s = slots.get(free.get(i++));
+        for (Map.Entry<LocalDate, TimetableEntry> missing : diff.missing().entrySet()) {
+            LessonSlot s = new LessonSlot();
+            s.setSubject(subject);
+            s.setSlotDate(missing.getKey());
+            s.setStartTime(missing.getValue().getStartTime());
+            s.setEndTime(missing.getValue().getStartTime().plusMinutes(45));
+            s.setSlotNumber(++temp);
+            lessonSlotRepository.save(s);
+
             Lesson l = new Lesson();
             l.setSubject(subject);
             l.setLessonType("lesson");
             l.setSlot(s);
-//            l.setPlannedDate(s.getSlotDate());
-            l.setLessonNumber(++temp);
-            created.add(l);
+            l.setLessonNumber(temp);
+            lessonRepository.save(l);
         }
-        lessonRepository.saveAll(created);
+
         lessonRepository.renumberStep1(subjectId);
         lessonRepository.renumberStep2(subjectId);
-
         lessonSlotRepository.renumberStep1(subjectId);
         lessonSlotRepository.renumberStep2(subjectId);
     }
