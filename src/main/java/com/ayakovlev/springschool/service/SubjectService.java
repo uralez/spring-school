@@ -297,32 +297,19 @@ public class SubjectService {
         if (graded.contains(a.getId()) || graded.contains(b.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
-        String type = a.getLessonType();
-        String topic = a.getTopic();
-        String comment = a.getComment();
-        String lecture = a.getLecture();
-        String cs = a.getClassworkStart();
-        String cj = a.getClassworkJoint();
-        String ce = a.getClassworkEnd();
-        String hw = a.getHomework();
 
-        a.setLessonType(b.getLessonType());
-        a.setTopic(b.getTopic());
-        a.setComment(b.getComment());
-        a.setLecture(b.getLecture());
-        a.setClassworkStart(b.getClassworkStart());
-        a.setClassworkJoint(b.getClassworkJoint());
-        a.setClassworkEnd(b.getClassworkEnd());
-        a.setHomework(b.getHomework());
+        var slotA = a.getSlot();
+        var slotB = b.getSlot();
+        a.setSlot(null);
+        b.setSlot(null);
+        lessonRepository.flush();
 
-        b.setLessonType(type);
-        b.setTopic(topic);
-        b.setComment(comment);
-        b.setLecture(lecture);
-        b.setClassworkStart(cs);
-        b.setClassworkJoint(cj);
-        b.setClassworkEnd(ce);
-        b.setHomework(hw);
+        a.setSlot(slotB);
+        b.setSlot(slotA);
+        lessonRepository.flush();
+
+        lessonRepository.renumberStep1(subjectId);
+        lessonRepository.renumberStep2(subjectId);
     }
 
     @Transactional(readOnly = true)
